@@ -1,0 +1,16 @@
+# Cloud Build upload ignore rules
+# IMPORTANT: Keep specs/, docs/, and !.env.example OUT of .gcloudignore
+.git
+.gitignore
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+artifacts/
+.env
+.env.*
+!.env.example

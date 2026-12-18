@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ethylene Network Optimizer — Cloud Run Hybrid AI</title>
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #111827; --panel2: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
+      --line: #273449; --accent: #38bdf8; --ok: #34d399; --bad: #fb7185; --warn: #fbbf24;
+      --ole1: #0ea5e9; --ole4: #14b8a6; --ole2: #818cf8; --ole3: #4ade80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font: 13px/1.45 "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
+    .brand { font-size: 16px; font-weight: 700; color: var(--accent); margin-right: auto; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+    .pill { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill.ok { background: rgba(52,211,153,.15); color: var(--ok); border: 1px solid rgba(52,211,153,.4); }
+    .pill.bad { background: rgba(251,113,133,.15); color: var(--bad); border: 1px solid rgba(251,113,133,.4); }
+    .btn { background: var(--panel2); color: var(--ink); border: 1px solid #3b4c68; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .btn:hover { background: #2a3a54; }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; }
+    .btn.primary:hover { background: #0369a1; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 18px 24px 48px; }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+    .ctrl { display: flex; flex-direction: column; gap: 4px; }
+    .ctrl label { font-size: 11px; color: var(--muted); }
+    select, input[type=number], input[type=text] { background: #0f172a; color: var(--ink); border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; font: inherit; }
+    .grid-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .grid-kpi { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+    .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi .v.ok { color: var(--ok); }
+    .kpi .v.bad { color: var(--bad); }
+    .grid-main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 1100px) { .grid-main { grid-template-columns: 1fr; } }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .panel h3 { font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+    .badge.run { background: rgba(52,211,153,.15); color: var(--ok); }
+    .badge.sd { background: rgba(251,113,133,.2); color: var(--bad); }
+    .copilot-out { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 12px; min-height: 120px; white-space: pre-wrap; }
+    .notice { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 12px; }
+    .notice.warn { background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.4); color: #fde68a; }
+    .notice.bad { background: rgba(251,113,133,.12); border: 1px solid rgba(251,113,133,.4); color: #fecdd3; }
+    .svg-box { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      Ethylene Network Optimizer
+      <small>Zero-Trust Cloud Run (svc-demo05-runbook-ai) · Deterministic 24-State MILP + Server-Side Excel + SAIF Gemini 2.5 Flash Copilot</small>
+    </div>
+    <span id="statusPill" class="pill ok">Loading…</span>
+    <button class="btn primary" id="runBtn">Run Optimizer</button>
+    <button class="btn" id="backtestBtn">Run Multi-Day Backtest</button>
+  </header>
+
+  <div class="wrap">
+    <div id="notices"></div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <label for="dateSel">Historical PI Date</label>
+        <select id="dateSel"></select>
+      </div>
+      <div class="ctrl">
+        <label for="daysIn">Horizon (Days)</label>
+        <input id="daysIn" type="number" min="1" max="60" value="3" style="width:90px" />
+      </div>
+      <div class="ctrl">
+        <label for="modeSrc">OLE2/2 Mode Source</label>
+        <select id="modeSrc"><option value="Auto">Auto (PI Feed)</option><option value="Manual">Manual</option></select>
+      </div>
+      <div class="ctrl">
+        <label for="modeVal">Fallback / Manual Mode</label>
+        <select id="modeVal"><option value="Ethane">Ethane</option><option value="Propane">Propane</option><option value="Mixed">Mixed</option></select>
+      </div>
+      <div class="ctrl">
+        <label>Server-Side Excel (Zero CDN)</label>
+        <div style="display:flex;gap:6px">
+          <label class="btn">Upload .xlsx<input id="fileIn" type="file" accept=".xlsx,.xlsm" hidden /></label>
+          <a class="btn" href="/v1/data/template" style="text-decoration:none">⬇ Template</a>
+          <a class="btn" href="/v1/data/template?all_dates=true" style="text-decoration:none">⬇ All Data</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-kpi">
+      <div class="kpi"><div class="k">Actual Cost (THB/day)</div><div class="v" id="kActual">—</div></div>
+      <div class="kpi"><div class="k">Optimal Cost (THB/day)</div><div class="v" id="kOptimal">—</div></div>
+      <div class="kpi"><div class="k">Daily Benefit (THB/day)</div><div class="v ok" id="kBenefit">—</div></div>
+      <div class="kpi"><div class="k">OLE2/2 Mode &amp; Network Balance</div><div class="v" style="font-size:16px" id="kMode">—</div></div>
+    </div>
+
+    <div class="grid-main">
+      <div class="panel">
+        <h3>Dispatch Comparison (T/H) <span id="buStatesTxt" style="font-size:11px;color:var(--muted)"></span></h3>
+        <table>
+          <thead><tr><th>Var</th><th>Status</th><th>Actual (T/H)</th><th>Optimal (T/H)</th><th>Delta</th><th>Unit Cost (THB/T)</th></tr></thead>
+          <tbody id="flowBody"></tbody>
+        </table>
+        <h3 style="margin-top:16px">Tank Inventory Projection (T)</h3>
+        <table>
+          <thead><tr><th>Tank</th><th>Now (T)</th><th>Actual End (T)</th><th>Optimal End (T)</th><th>Min (T)</th><th>Max (T)</th></tr></thead>
+          <tbody id="tankBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Gemini 2.5 Flash AI Operations Copilot <span style="font-size:10px;color:var(--ok)">4-Point SAIF</span></h3>
+        <div style="display:flex;gap:8px">
+          <input id="copilotQ" type="text" value="Explain why this dispatch saves cost and highlight any tank or feed-mode constraints." style="flex:1" />
+          <button class="btn primary" id="askBtn">Ask Copilot</button>
+        </div>
+        <div class="copilot-out" id="copilotOut">Run the optimizer and click "Ask Copilot" for a grounded explanation of THB/day savings or infeasibility root cause.</div>
+        <h3 style="margin-top:16px">Multi-Day Backtest Summary</h3>
+        <div id="backtestBox" style="font-size:12px;color:var(--muted)">Click "Run Multi-Day Backtest" to evaluate aggregate THB savings across all loaded dates.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let LAST_OPT = null;
+    const f0 = v => (v == null ? "—" : Math.round(v).toLocaleString("en-US"));
+    const f2 = v => (v == null ? "—" : Number(v).toFixed(2));
+
+    async function loadDates() {
+      const r = await fetch(`/v1/data/dates?mode_source=${dateModeSrc()}&fallback_mode=${dateModeVal()}`);
+      const d = await r.json();
+      const sel = document.getElementById("dateSel");
+      const prev = sel.value;
+      sel.innerHTML = d.dates.map(x => `<option value="${x.date}">${x.date} · ${x.mode_used} (${x.mode_source})</option>`).join("");
+      sel.value = (prev && d.dates.some(x => x.date === prev)) ? prev : d.dates[d.dates.length - 1].date;
+    }
+    const dateModeSrc = () => document.getElementById("modeSrc").value;
+    const dateModeVal = () => document.getElementById("modeVal").value;
+
+    async function runOptimize() {
+      const payload = {
+        date: document.getElementById("dateSel").value,
+        days: parseInt(document.getElementById("daysIn").value || "3", 10),
+        mode_source: dateModeSrc(),
+        mode: dateModeVal()
+      };
+      const r = await fetch("/v1/optimize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await r.json();
+      LAST_OPT = data;
+      renderResult(data);
+    }
+
+    function renderResult(d) {
+      const pill = document.getElementById("statusPill");
+      pill.className = "pill " + (d.feasible ? "ok" : "bad");
+      pill.textContent = d.feasible ? "OPTIMAL" : "INFEASIBLE";
+
+      let nHtml = (d.warnings || []).map(w => `<div class="notice warn">${w}</div>`).join("");
+      if (!d.feasible && d.infeasibility_note) nHtml += `<div class="notice bad">${d.infeasibility_note}</div>`;
+      document.getElementById("notices").innerHTML = nHtml;
+
+      document.getElementById("kActual").textContent = f0(d.actual_cost_thb_day);
+      document.getElementById("kOptimal").textContent = f0(d.optimal_cost_thb_day);
+      const benEl = document.getElementById("kBenefit");
+      benEl.textContent = d.feasible ? `${f0(d.benefit_thb_day)} (${f2(d.saving_pct)}%)` : "—";
+      benEl.className = "v " + (d.feasible && d.benefit_thb_day >= 0 ? "ok" : "bad");
+      document.getElementById("kMode").textContent = `${d.mode_used} · Net ${f2(d.network_balance_th)} T/H`;
+      document.getElementById("buStatesTxt").textContent = d.feasible ? Object.entries(d.bu_states).map(([k, v]) => `${k}:${v}`).join(" | ") : "";
+
+      const keys = ["RD1", "RD21", "RD22", "RD3", "RD4", "BU1", "BU2", "BU3", "BU4"];
+      document.getElementById("flowBody").innerHTML = keys.map(k => {
+        const a = d.actual_flows[k];
+        const o = d.optimal_flows ? d.optimal_flows[k] : null;
+        const st = d.run_states[k] ? `<span class="badge ${d.run_states[k] === 'SD' ? 'sd' : 'run'}">${d.run_states[k]}</span>` : (d.bu_states[k] || "—");
+        const delta = o != null ? ((o - a >= 0 ? "+" : "") + f2(o - a)) : "—";
+        return `<tr><td><b>${k}</b></td><td>${st}</td><td>${f2(a)}</td><td style="color:var(--accent);font-weight:700">${f2(o)}</td><td>${delta}</td><td>${f0(d.unit_costs_thb_t[k])}</td></tr>`;
+      }).join("");
+
+      document.getElementById("tankBody").innerHTML = (d.tank_projections || []).map(t =>
+        `<tr><td><b>${t.tank}</b></td><td>${f0(t.current_t)}</td><td>${f0(t.actual_end_t)}</td><td style="color:var(--ok);font-weight:700">${f0(t.optimal_end_t)}</td><td>${f0(t.min_t)}</td><td>${f0(t.max_t)}</td></tr>`
+      ).join("");
+    }
+
+    async function runBacktest() {
+      const box = document.getElementById("backtestBox");
+      box.textContent = "Running multi-day backtest…";
+      const r = await fetch("/v1/backtest", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ days: parseInt(document.getElementById("daysIn").value || "3", 10), mode_source: dateModeSrc(), mode: dateModeVal() })
+      });
+      const d = await r.json();
+      box.innerHTML = `<b style="color:var(--ok)">${d.feasible_days}/${d.total_days} feasible days</b> · Total Benefit: <b>${f0(d.total_benefit_thb)} THB</b> · Avg: <b>${f0(d.avg_benefit_thb_day)} THB/day</b>`;
+    }
+
+    async function askCopilot() {
+      if (!LAST_OPT) return;
+      const out = document.getElementById("copilotOut");
+      out.textContent = "Querying SAIF-guarded Gemini 2.5 Flash Copilot…";
+      const r = await fetch("/v1/copilot/explain", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: document.getElementById("copilotQ").value, optimization_result: LAST_OPT })
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        out.textContent = `Status ${r.status}: ${JSON.stringify(d, null, 2)}`;
+        return;
+      }
+      out.textContent = `${d.summary}\n\nKey Drivers:\n- ${(d.key_drivers || []).join("\n- ")}\n\nRecommendations:\n- ${(d.recommendations || []).join("\n- ")}`;
+    }
+
+    document.getElementById("runBtn").onclick = runOptimize;
+    document.getElementById("dateSel").onchange = runOptimize;
+    document.getElementById("backtestBtn").onclick = runBacktest;
+    document.getElementById("askBtn").onclick = askCopilot;
+    document.getElementById("fileIn").onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const fd = new FormData(); fd.append("file", f);
+      const r = await fetch("/v1/data/upload", { method: "POST", body: fd });
+      const d = await r.json();
+      if (!r.ok) { alert(d.detail || "Upload failed"); return; }
+      await loadDates(); await runOptimize();
+    };
+
+    (async () => { await loadDates(); await runOptimize(); })();
+  </script>
+</body>
+</html>
