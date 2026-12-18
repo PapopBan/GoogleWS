@@ -9,11 +9,12 @@ import pathlib
 import time
 from typing import Annotated, Any
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 
 from app.copilot import UpstreamDegradedError, explain_optimization
 from app.data_store import DATA_STORE
+from app.dispatch_audit import DISPATCH_AUDIT_STORE
 from app.excel_io import export_excel_bytes, parse_excel_bytes
 from app.guardrails import PromptInjectionBlockedError
 from app.models import (
@@ -24,6 +25,9 @@ from app.models import (
     CopilotExplainRequest,
     CopilotExplainResponse,
     DefaultConfig,
+    DispatchAuditSummary,
+    DispatchProposalRequest,
+    DispatchProposalResponse,
     FeedMode,
     ModeSource,
     OptimizeRequest,
@@ -58,8 +62,8 @@ def health() -> dict[str, str]:
     """External authenticated health check (Cloud Build smoke probe)."""
     return {
         "status": "ok",
-        "service": os.getenv("SERVICE_NAME", "svc-demo05-runbook-ai"),
-        "version": "1.0.0",
+        "service": os.getenv("SERVICE_NAME", "svc-demo05-googlews"),
+        "version": "2.0.0",
     }
 
 
@@ -219,3 +223,32 @@ def copilot_explain(req: CopilotExplainRequest) -> CopilotExplainResponse | JSON
                 "as_of_timestamp": exc.as_of_timestamp,
             },
         )
+
+
+@app.post("/v1/dispatch/propose", response_model=DispatchProposalResponse)
+def propose_dispatch(
+    req: DispatchProposalRequest,
+    x_idempotency_key: Annotated[str | None, Header(alias="X-Idempotency-Key")] = None,
+) -> DispatchProposalResponse:
+    if not x_idempotency_key:
+        raise HTTPException(status_code=400, detail="Missing required header 'X-Idempotency-Key'.")
+    try:
+        res = DISPATCH_AUDIT_STORE.propose(req, x_idempotency_key)
+    except PromptInjectionBlockedError as exc:
+        _log_event("saif_pij_blocked", stage=exc.stage)
+        raise HTTPException(status_code=400, detail={"code": exc.code, "message": str(exc)}) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    _log_event(
+        "dispatch_proposed",
+        proposal_id=res.proposal_id,
+        deduplicated=res.deduplicated,
+        escalation_tier=res.escalation_tier,
+        benefit_thb_day=res.benefit_thb_day,
+    )
+    return res
+
+
+@app.get("/v1/dispatch/audit", response_model=DispatchAuditSummary)
+def get_dispatch_audit() -> DispatchAuditSummary:
+    return DISPATCH_AUDIT_STORE.summary()

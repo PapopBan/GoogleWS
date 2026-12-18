@@ -83,3 +83,30 @@ def test_pbt_saif_redaction_never_leaks_email_or_bearer_secret(local: str, domai
     assert token not in result.text
     assert result.counts["email"] >= 1
     assert result.counts["secret"] >= 1
+
+
+@settings(max_examples=25, deadline=None)
+@given(
+    key=st.from_regex(r"idem-[a-z0-9]{8,16}", fullmatch=True),
+    repeats=st.integers(min_value=2, max_value=6),
+)
+def test_pbt_dispatch_idempotency_never_double_counts(key: str, repeats: int) -> None:
+    from app.data_store import DATA_STORE
+    from app.dispatch_audit import DispatchAuditStore
+    from app.models import DispatchProposalRequest, OptimizeRequest
+    from app.solver import run_optimization
+
+    store = DispatchAuditStore()
+    opt = run_optimization(OptimizeRequest(date="2026-11-23", days=3), DATA_STORE)
+    req = DispatchProposalRequest(optimization_result=opt, operator_note="PBT check")
+
+    ids = set()
+    for idx in range(repeats):
+        resp = store.propose(req, key)
+        ids.add(resp.proposal_id)
+        assert resp.deduplicated is (idx > 0)
+
+    summary = store.summary()
+    assert len(ids) == 1
+    assert summary.total_proposals == 1
+    assert summary.deduplicated_replays == repeats - 1
