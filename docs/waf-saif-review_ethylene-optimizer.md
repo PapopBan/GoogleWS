@@ -1,9 +1,9 @@
 # Google Cloud WAF & SAIF 2.0 Compliance Review: Ethylene Network Optimizer (`svc-demo05-runbook-ai`)
 
 - **Application:** Ethylene Network Optimizer (OLE R/D & B/U Minimum-Cost Dispatch + Gemini AI Copilot)
-- **Service:** `svc-demo05-runbook-ai` (`PapopBan/GoogleWS`)
-- **Workload Type:** `hybrid` (Modern Web UI + Deterministic Python MILP Solver + Server-Side Excel I/O + Vertex AI Gemini 2.5 Flash Copilot)
-- **Target Project / Region:** `ai-sdlc-demo-517710` / `asia-southeast1` (`nonprod` / `standard`)
+- **Service:** `svc-demo05-googlews` (`PapopBan/GoogleWS`)
+- **Workload Type:** `hybrid` (Modern Web UI + Animated SVG Process Diagram + Deterministic Python MILP Solver + Idempotent Dispatch Proposal/Audit + Server-Side Excel I/O + Vertex AI Gemini 4 Hydrogen Copilot)
+- **Target Project / Region:** `ai-sdlc-demo-517710` / `asia-southeast1` (Cloud Run) + `global` (Vertex AI `gemini-4-hydrogen`) (`nonprod` / `standard`)
 - **Policy Source:** Live Cloud Spanner `SdlcGraph` (`query_governing_policies`, 12 baseline policies)
 
 ---
@@ -22,7 +22,7 @@
 ### Cross-Pillar Trade-Off & ADR Summary
 - **ADR-ETH-001 (Pattern 1B Direct Cloud Run IAM/IAP vs. Pattern 1A ALB + Cloud Armor):** Selected **Pattern 1B** for `nonprod` internal workshop to preserve `$0` idle baseline (`WAF-04`) while enforcing strict Zero-Trust (`WAF-02`). Production plant cutover promotes to Pattern 1A + VPC-SC + CMEK.
 - **ADR-ETH-002 (Deterministic MILP Solver Separated from Probabilistic AI Copilot):** All mathematical dispatch calculations (`RD1..RD4`, `BU1..BU4`, mass balance, tank projections, THB/day cost) run strictly in deterministic Python code — Gemini 2.5 Flash is read-only and explains/diagnoses verified solver JSON output behind 4-point SAIF guardrails so the LLM can never alter or hallucinate plant setpoints.
-- **ADR-ETH-003 (Server-Side `openpyxl` Excel I/O vs. External CDN `xlsx.full.min.js`):** Eliminates external `cdnjs.cloudflare.com` runtime supply-chain risk (`SAIF-MST`), works cleanly in air-gapped networks, and enforces strict server-side schema validation on uploaded PI workbooks.
+- **ADR-ETH-004 (v2 Idempotent Dispatch Proposal & Escalation Boundary):** `POST /v1/dispatch/propose` enforces mandatory `X-Idempotency-Key` deduplication, rejects infeasible or out-of-bounds proposals deterministically, flags high-delta dispatches (`> 250,000 THB/day` or any `SD` plant) as `SUPERVISOR_ESCALATION`, and records sanitized audit events (`GET /v1/dispatch/audit`) with zero autonomous DCS writes (`SAIF-RAC`).
 
 ---
 

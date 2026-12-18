@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ethylene Network Optimizer — Cloud Run Hybrid AI</title>
+  <title>Ethylene Network Optimizer v2 — Cloud Run Hybrid AI</title>
   <style>
     :root {
       --bg: #0b1120; --panel: #111827; --panel2: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
@@ -22,7 +22,8 @@
     .btn:hover { background: #2a3a54; }
     .btn.primary { background: #0284c7; border-color: #38bdf8; }
     .btn.primary:hover { background: #0369a1; }
-    .wrap { max-width: 1440px; margin: 0 auto; padding: 18px 24px 48px; }
+    .btn.active { background: #0284c7; border-color: #38bdf8; }
+    .wrap { max-width: 1480px; margin: 0 auto; padding: 18px 24px 48px; }
     .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
     .ctrl { display: flex; flex-direction: column; gap: 4px; }
     .ctrl label { font-size: 11px; color: var(--muted); }
@@ -34,10 +35,10 @@
     .kpi .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
     .kpi .v.ok { color: var(--ok); }
     .kpi .v.bad { color: var(--bad); }
-    .grid-main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-main { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 1100px) { .grid-main { grid-template-columns: 1fr; } }
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-    .panel h3 { font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .panel h3 { font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
     th:first-child, td:first-child { text-align: left; }
@@ -45,18 +46,22 @@
     .badge { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; }
     .badge.run { background: rgba(52,211,153,.15); color: var(--ok); }
     .badge.sd { background: rgba(251,113,133,.2); color: var(--bad); }
-    .copilot-out { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 12px; min-height: 120px; white-space: pre-wrap; }
+    .badge.esc { background: rgba(251,191,36,.2); color: var(--warn); }
+    .copilot-out { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 12px; min-height: 110px; white-space: pre-wrap; }
     .notice { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 12px; }
     .notice.warn { background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.4); color: #fde68a; }
     .notice.bad { background: rgba(251,113,133,.12); border: 1px solid rgba(251,113,133,.4); color: #fecdd3; }
-    .svg-box { overflow-x: auto; }
+    .svg-box { overflow-x: auto; background: #090f1d; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+    .pipe-on { stroke-dasharray: 9 6; animation: flow 0.9s linear infinite; }
+    .pipe-off { stroke: #475569 !important; stroke-dasharray: 3 4; }
+    @keyframes flow { to { stroke-dashoffset: -15; } }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      Ethylene Network Optimizer
-      <small>Zero-Trust Cloud Run (svc-demo05-runbook-ai) · Deterministic 24-State MILP + Server-Side Excel + SAIF Gemini 2.5 Flash Copilot</small>
+      Ethylene Network Optimizer v2
+      <small>Zero-Trust Cloud Run (svc-demo05-googlews) · Deterministic 24-State MILP + Animated SVG Process Diagram + Idempotent Audit + Gemini 4 Hydrogen Copilot</small>
     </div>
     <span id="statusPill" class="pill ok">Loading…</span>
     <button class="btn primary" id="runBtn">Run Optimizer</button>
@@ -100,8 +105,20 @@
       <div class="kpi"><div class="k">OLE2/2 Mode &amp; Network Balance</div><div class="v" style="font-size:16px" id="kMode">—</div></div>
     </div>
 
+    <!-- v2 Interactive Animated SVG Process Diagram -->
+    <div class="panel">
+      <h3>
+        <span>Interactive Animated Process Diagram (OLE1 · OLE4 · OLE2 · OLE3 → GC ETHYLENE NETWORK)</span>
+        <span style="display:flex;gap:6px">
+          <button class="btn active" id="viewOptBtn">Optimizer View</button>
+          <button class="btn" id="viewActBtn">Actual View</button>
+        </span>
+      </h3>
+      <div class="svg-box" id="diagramBox"></div>
+    </div>
+
     <div class="grid-main">
-      <div class="panel">
+      <div class="panel" style="margin-bottom:0">
         <h3>Dispatch Comparison (T/H) <span id="buStatesTxt" style="font-size:11px;color:var(--muted)"></span></h3>
         <table>
           <thead><tr><th>Var</th><th>Status</th><th>Actual (T/H)</th><th>Optimal (T/H)</th><th>Delta</th><th>Unit Cost (THB/T)</th></tr></thead>
@@ -114,13 +131,26 @@
         </table>
       </div>
 
-      <div class="panel">
-        <h3>Gemini 2.5 Flash AI Operations Copilot <span style="font-size:10px;color:var(--ok)">4-Point SAIF</span></h3>
+      <div class="panel" style="margin-bottom:0">
+        <h3>Gemini 4 Hydrogen AI Operations Copilot <span style="font-size:10px;color:var(--ok)">4-Point SAIF</span></h3>
         <div style="display:flex;gap:8px">
           <input id="copilotQ" type="text" value="Explain why this dispatch saves cost and highlight any tank or feed-mode constraints." style="flex:1" />
           <button class="btn primary" id="askBtn">Ask Copilot</button>
         </div>
         <div class="copilot-out" id="copilotOut">Run the optimizer and click "Ask Copilot" for a grounded explanation of THB/day savings or infeasibility root cause.</div>
+
+        <h3 style="margin-top:16px">v2 Idempotent Dispatch Proposal &amp; Escalation Audit</h3>
+        <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+          <input id="opNote" type="text" placeholder="Operator shift handover note (PII auto-redacted)" style="flex:1;min-width:180px" />
+          <button class="btn primary" id="proposeBtn">Propose Dispatch</button>
+          <button class="btn" id="replayBtn" title="Test X-Idempotency-Key duplicate-request protection">Test Replay</button>
+        </div>
+        <div id="auditSummaryBox" style="font-size:12px;color:var(--muted);margin-bottom:8px">No dispatch proposals submitted yet.</div>
+        <table>
+          <thead><tr><th>Proposal</th><th>Tier</th><th>Mode</th><th>Benefit (THB/d)</th><th>Replay?</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+
         <h3 style="margin-top:16px">Multi-Day Backtest Summary</h3>
         <div id="backtestBox" style="font-size:12px;color:var(--muted)">Click "Run Multi-Day Backtest" to evaluate aggregate THB savings across all loaded dates.</div>
       </div>
@@ -129,8 +159,12 @@
 
   <script>
     let LAST_OPT = null;
+    let SVG_VIEW = "opt";
+    let LAST_IDEM_KEY = null;
     const f0 = v => (v == null ? "—" : Math.round(v).toLocaleString("en-US"));
     const f2 = v => (v == null ? "—" : Number(v).toFixed(2));
+    const dateModeSrc = () => document.getElementById("modeSrc").value;
+    const dateModeVal = () => document.getElementById("modeVal").value;
 
     async function loadDates() {
       const r = await fetch(`/v1/data/dates?mode_source=${dateModeSrc()}&fallback_mode=${dateModeVal()}`);
@@ -140,8 +174,6 @@
       sel.innerHTML = d.dates.map(x => `<option value="${x.date}">${x.date} · ${x.mode_used} (${x.mode_source})</option>`).join("");
       sel.value = (prev && d.dates.some(x => x.date === prev)) ? prev : d.dates[d.dates.length - 1].date;
     }
-    const dateModeSrc = () => document.getElementById("modeSrc").value;
-    const dateModeVal = () => document.getElementById("modeVal").value;
 
     async function runOptimize() {
       const payload = {
@@ -151,9 +183,62 @@
         mode: dateModeVal()
       };
       const r = await fetch("/v1/optimize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const data = await r.json();
-      LAST_OPT = data;
-      renderResult(data);
+      LAST_OPT = await r.json();
+      LAST_IDEM_KEY = null;
+      renderResult(LAST_OPT);
+      renderSvg(LAST_OPT);
+    }
+
+    function renderSvg(d) {
+      const useOpt = SVG_VIEW === "opt" && d.feasible && d.optimal_flows;
+      const F = useOpt ? d.optimal_flows : d.actual_flows;
+      const projMap = Object.fromEntries((d.tank_projections || []).map(p => [p.tank, p]));
+      const plants = [
+        { id: "OLE1", col: "C-1402", tank: "T-4701", hex: "#0ea5e9", rds: ["RD1"], bu: "BU1" },
+        { id: "OLE4", col: "C-81402", tank: "T-84701", hex: "#14b8a6", rds: ["RD4"], bu: "BU4" },
+        { id: "OLE2", col: "OLE2/1+2", tank: "OLE2 TANK", hex: "#818cf8", rds: ["RD21", "RD22"], bu: "BU2" },
+        { id: "OLE3", col: "C-1401", tank: "T-4701", hex: "#4ade80", rds: ["RD3"], bu: "BU3" }
+      ];
+      let g = "";
+      plants.forEach((p, idx) => {
+        const x0 = 20 + idx * 310;
+        const tp = projMap[p.id];
+        const scale = tp ? Math.max(tp.max_t * 1.15, tp.current_t, 1) : 10000;
+        const top = 96, h = 110, bot = top + h;
+        const yOf = v => bot - Math.max(0, Math.min(1, v / scale)) * h;
+        const lvlY = tp ? yOf(tp.current_t) : bot;
+        const endVal = tp ? (useOpt ? tp.optimal_end_t : tp.actual_end_t) : null;
+        const endY = endVal != null ? yOf(endVal) : bot;
+        const rdSum = p.rds.reduce((s, k) => s + (F[k] || 0), 0);
+        const buVal = F[p.bu] || 0;
+        const rdCls = rdSum > 0.01 ? "pipe-on" : "pipe-off";
+        const buCls = buVal > 0.01 ? "pipe-on" : "pipe-off";
+        const oob = tp && endVal != null && (endVal < tp.min_t - 0.5 || endVal > tp.max_t + 0.5);
+
+        g += `<text x="${x0 + 145}" y="22" text-anchor="middle" fill="${p.hex}" font-size="14" font-weight="700">${p.id}</text>`;
+        g += `<text x="${x0 + 145}" y="40" text-anchor="middle" fill="#cbd5e1" font-size="11">R/D: ${f2(rdSum)} T/H  |  B/U: ${f2(buVal)} T/H</text>`;
+        // Column
+        g += `<rect x="${x0 + 18}" y="86" width="34" height="126" rx="17" fill="${p.hex}" opacity="0.85"/>`;
+        g += `<text x="${x0 + 35}" y="152" text-anchor="middle" fill="#020617" font-size="9" font-weight="700" transform="rotate(-90 ${x0 + 35} 152)">${p.col}</text>`;
+        // Pipes: Column -> Tank (R/D) & Tank -> Network (B/U)
+        g += `<path d="M${x0 + 52} 126 H${x0 + 106}" fill="none" stroke="${p.hex}" stroke-width="3" class="${rdCls}"/>`;
+        g += `<path d="M${x0 + 216} 186 H${x0 + 266} V260" fill="none" stroke="${p.hex}" stroke-width="3" class="${buCls}"/>`;
+        // Tank
+        g += `<polygon points="${x0 + 106},${top} ${x0 + 161},${top - 22} ${x0 + 216},${top}" fill="#111827" stroke="${p.hex}" stroke-width="1.8"/>`;
+        g += `<rect x="${x0 + 106}" y="${top}" width="110" height="${h}" fill="#111827" stroke="${oob ? '#fb7185' : p.hex}" stroke-width="${oob ? 2.8 : 1.8}"/>`;
+        g += `<rect x="${x0 + 108}" y="${lvlY}" width="106" height="${Math.max(0, bot - lvlY - 1)}" fill="${p.hex}" opacity="0.35"/>`;
+        if (tp) {
+          g += `<line x1="${x0 + 106}" x2="${x0 + 216}" y1="${yOf(tp.max_t)}" y2="${yOf(tp.max_t)}" stroke="#fb7185" stroke-width="1" stroke-dasharray="4 3"/>`;
+          g += `<line x1="${x0 + 106}" x2="${x0 + 216}" y1="${yOf(tp.min_t)}" y2="${yOf(tp.min_t)}" stroke="#fb7185" stroke-width="1" stroke-dasharray="4 3"/>`;
+          if (endVal != null) g += `<line x1="${x0 + 100}" x2="${x0 + 222}" y1="${endY}" y2="${endY}" stroke="#f8fafc" stroke-width="1.8" stroke-dasharray="2 2"/>`;
+        }
+        g += `<text x="${x0 + 161}" y="${top + 48}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">${tp ? f0(tp.current_t) + ' T' : '—'}</text>`;
+        g += `<text x="${x0 + 161}" y="${bot + 16}" text-anchor="middle" fill="${oob ? '#fb7185' : '#94a3b8'}" font-size="10">Day ${d.days}: ${f0(endVal)} T</text>`;
+      });
+
+      const netBar = `<rect x="20" y="260" width="1230" height="44" rx="6" fill="#1e1b4b" stroke="#818cf8"/>
+        <text x="635" y="287" text-anchor="middle" fill="#e0e7ff" font-size="15" font-weight="700">GC ETHYLENE NETWORK (${useOpt ? 'OPTIMIZER' : 'ACTUAL'} · Net B/U − R/D = ${f2(d.network_balance_th)} T/H)</text>`;
+      document.getElementById("diagramBox").innerHTML = `<svg viewBox="0 0 1270 316" width="100%" style="min-width:920px">${g}${netBar}</svg>`;
     }
 
     function renderResult(d) {
@@ -187,6 +272,30 @@
       ).join("");
     }
 
+    async function loadAudit() {
+      const r = await fetch("/v1/dispatch/audit");
+      const a = await r.json();
+      document.getElementById("auditSummaryBox").innerHTML =
+        `Proposals: <b>${a.total_proposals}</b> · Replays Blocked: <b style="color:var(--ok)">${a.deduplicated_replays}</b> · Supervisor Escalations: <b style="color:var(--warn)">${a.supervisor_escalations}</b> · Total Benefit: <b>${f0(a.total_projected_benefit_thb_day)} THB/d</b>`;
+      document.getElementById("auditBody").innerHTML = (a.proposals || []).slice(0, 6).map(p =>
+        `<tr><td><b>${p.proposal_id}</b></td><td><span class="badge ${p.escalation_tier === 'SUPERVISOR_ESCALATION' ? 'esc' : 'run'}">${p.escalation_tier}</span></td><td>${p.mode_used}</td><td>${f0(p.benefit_thb_day)}</td><td>${p.deduplicated ? 'YES' : 'NO'}</td></tr>`
+      ).join("");
+    }
+
+    async function submitProposal(replay) {
+      if (!LAST_OPT) return;
+      const key = (replay && LAST_IDEM_KEY) ? LAST_IDEM_KEY : `idem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      LAST_IDEM_KEY = key;
+      const r = await fetch("/v1/dispatch/propose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Idempotency-Key": key },
+        body: JSON.stringify({ optimization_result: LAST_OPT, operator_note: document.getElementById("opNote").value || "" })
+      });
+      const d = await r.json();
+      if (!r.ok) { alert(JSON.stringify(d.detail || d)); return; }
+      await loadAudit();
+    }
+
     async function runBacktest() {
       const box = document.getElementById("backtestBox");
       box.textContent = "Running multi-day backtest…";
@@ -201,16 +310,13 @@
     async function askCopilot() {
       if (!LAST_OPT) return;
       const out = document.getElementById("copilotOut");
-      out.textContent = "Querying SAIF-guarded Gemini 2.5 Flash Copilot…";
+      out.textContent = "Querying SAIF-guarded Gemini 4 Hydrogen Copilot…";
       const r = await fetch("/v1/copilot/explain", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: document.getElementById("copilotQ").value, optimization_result: LAST_OPT })
       });
       const d = await r.json();
-      if (!r.ok) {
-        out.textContent = `Status ${r.status}: ${JSON.stringify(d, null, 2)}`;
-        return;
-      }
+      if (!r.ok) { out.textContent = `Status ${r.status}: ${JSON.stringify(d, null, 2)}`; return; }
       out.textContent = `${d.summary}\n\nKey Drivers:\n- ${(d.key_drivers || []).join("\n- ")}\n\nRecommendations:\n- ${(d.recommendations || []).join("\n- ")}`;
     }
 
@@ -218,6 +324,10 @@
     document.getElementById("dateSel").onchange = runOptimize;
     document.getElementById("backtestBtn").onclick = runBacktest;
     document.getElementById("askBtn").onclick = askCopilot;
+    document.getElementById("proposeBtn").onclick = () => submitProposal(false);
+    document.getElementById("replayBtn").onclick = () => submitProposal(true);
+    document.getElementById("viewOptBtn").onclick = () => { SVG_VIEW = "opt"; document.getElementById("viewOptBtn").classList.add("active"); document.getElementById("viewActBtn").classList.remove("active"); if (LAST_OPT) renderSvg(LAST_OPT); };
+    document.getElementById("viewActBtn").onclick = () => { SVG_VIEW = "act"; document.getElementById("viewActBtn").classList.add("active"); document.getElementById("viewOptBtn").classList.remove("active"); if (LAST_OPT) renderSvg(LAST_OPT); };
     document.getElementById("fileIn").onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
       const fd = new FormData(); fd.append("file", f);
@@ -227,7 +337,7 @@
       await loadDates(); await runOptimize();
     };
 
-    (async () => { await loadDates(); await runOptimize(); })();
+    (async () => { await loadDates(); await runOptimize(); await loadAudit(); })();
   </script>
 </body>
 </html>

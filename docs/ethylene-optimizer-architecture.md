@@ -1,10 +1,10 @@
 # Architecture Design: Ethylene Network Optimizer (`svc-demo05-runbook-ai`)
 
 - **Application:** Ethylene Network Optimizer (OLE R/D & B/U Minimum-Cost Dispatch + AI Operations Copilot)
-- **Service Name:** `svc-demo05-runbook-ai`
+- **Service Name:** `svc-demo05-googlews`
 - **Repository:** `PapopBan/GoogleWS`
-- **GCP Project / Region:** `ai-sdlc-demo-517710` / `asia-southeast1` (Singapore)
-- **Workload Type:** `hybrid` (Modern Web UI + Deterministic FastAPI MILP Solver + Server-Side Excel/PI Pipeline + Gemini 2.5 Flash AI Copilot)
+- **GCP Project / Region:** `ai-sdlc-demo-517710` / `asia-southeast1` (Cloud Run) + `global` (Vertex AI `gemini-4-hydrogen`)
+- **Workload Type:** `hybrid` (Modern Web UI + Animated SVG Process Diagram + Deterministic FastAPI MILP Solver + Idempotent Dispatch Audit + Server-Side Excel/PI Pipeline + Gemini 4 Hydrogen AI Copilot)
 - **Environment / Profile:** `nonprod` / `standard`
 - **Interactive Diagram Asset:** [`ethylene-optimizer-architecture.html`](./ethylene-optimizer-architecture.html)
 - **WAF & SAIF Compliance Review:** [`waf-saif-review_ethylene-optimizer.md`](./waf-saif-review_ethylene-optimizer.md)
@@ -54,4 +54,6 @@ flowchart LR
 | `POST` | `/v1/backtest` | Run multi-day batch optimization across a date range and return aggregate THB savings & feasibility summary | OIDC / IAP |
 | `POST` | `/v1/data/upload` | Server-side Excel (`.xlsx`) upload & PI header validation (`Plant / Description / PI tag`) | OIDC / IAP |
 | `GET` | `/v1/data/template` | Download server-generated `.xlsx` input template with Instructions sheet | OIDC / IAP |
-| `POST` | `/v1/copilot/explain` | SAIF-guarded Gemini 2.5 Flash explanation of optimal dispatch savings, infeasibility root cause, and What-If recommendations | OIDC / IAP |
+| `POST` | `/v1/copilot/explain` | SAIF-guarded Gemini 4 Hydrogen (`location=global`, `max_output_tokens=4096`) explanation of optimal dispatch savings, infeasibility root cause, and What-If recommendations | OIDC / IAP |
+| `POST` | `/v1/dispatch/propose` | **(v2)** Submit an operator-approved optimal dispatch proposal with mandatory `X-Idempotency-Key` duplicate-request protection, deterministic feasibility/safety-cap validation, and escalation tier (`STANDARD` / `SUPERVISOR_ESCALATION`) | OIDC / IAP |
+| `GET` | `/v1/dispatch/audit` | **(v2)** Return structured audit summary of submitted dispatch proposals, deduplicated counts, and total projected THB/day savings | OIDC / IAP |

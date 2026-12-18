@@ -44,7 +44,7 @@ substitutions:
   _GCP_REGION: "asia-southeast1"
   _AI_REGION: "asia-southeast1"
   _AR_REPO: "ai-sdlc-toolkit"
-  _SERVICE_NAME: "svc-demo05-runbook-ai"
+  _SERVICE_NAME: "svc-demo05-googlews"
   _WORKLOAD_TYPE: "hybrid"          # "regular" | "ai_agent" | "hybrid"
   _TOOLKIT_PROFILE: "standard"
   _MIDDLEWARE_URL: "https://ai-sdlc-mcp-middleware-nonprod-s67m77fo7a-as.a.run.app"

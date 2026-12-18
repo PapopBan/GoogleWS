@@ -165,7 +165,7 @@ sequenceDiagram
 | Dimension | Web UI, FastAPI Backend & MILP Solver (`cloud_run`) | Vertex AI Copilot (`asia-southeast1`) |
 | :--- | :--- | :--- |
 | **Target Runtime** | Google Cloud Run (`svc-demo05-runbook-ai`, `asia-southeast1`) | Vertex AI Gemini API (`asia-southeast1`) |
-| **Compute & Sizing** | Stateless non-root Python 3.12 container, `min-instances=0` (`nonprod`), `max-instances=5`, Startup CPU Boost | Pinned model `gemini-2.5-flash`, `max_output_tokens=1024`, `timeout=15s` |
+| **Compute & Sizing** | Stateless non-root Python 3.12 container, `min-instances=0` (`nonprod`), `max-instances=5`, Startup CPU Boost | Pinned model `gemini-4-hydrogen` (`location=global`), `max_output_tokens=4096`, `timeout=15s` |
 | **Deployment & Governance** | Cloud Build (`cloudbuild.yaml`, `requestedVerifyOption: VERIFIED`, `logging: CLOUD_LOGGING_ONLY`) + SHA-256 HITL gate | Zero customer data training (`UTD`); hard execution budgets (`SAIF-DMS`) |
 
 ### 2.4 Data Models & API Contracts
@@ -199,7 +199,7 @@ sequenceDiagram
 ## 4. Resiliency, Reliability & State Integrity
 
 ### 4.1 Execution Boundaries & Anti-Loop Safeguards (`SAIF-DMS`)
-- Bounded horizon (`1 <= days <= 60`), upload file size cap (`<= 5 MB`), backtest range cap (`<= 120 days`), `AGENT_MAX_STEPS = 2`, Vertex AI timeout `15s`, `max_output_tokens = 1024`, and `max_retries = 2` with exponential backoff + jitter.
+- Bounded horizon (`1 <= days <= 60`), upload file size cap (`<= 5 MB`), backtest range cap (`<= 120 days`), `AGENT_MAX_STEPS = 2`, Vertex AI timeout `15s`, `max_output_tokens = 4096`, and `max_retries = 2` with exponential backoff + jitter.
 
 ### 4.2 Transactional Consistency & Mathematical Integrity
 - MILP solver enforces strict numerical tolerances (`1e-6`) and verifies every returned solution against mass balance, R/D & B/U bounds, and tank horizon bounds before returning `feasible: true`.

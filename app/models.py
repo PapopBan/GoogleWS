@@ -186,3 +186,33 @@ class CopilotExplainResponse(BaseModel):
     redaction_counts: dict[str, int]
     degraded_mode: bool = False
     as_of_timestamp: str
+
+
+EscalationTier = Literal["STANDARD", "SUPERVISOR_ESCALATION"]
+
+
+class DispatchProposalRequest(BaseModel):
+    optimization_result: OptimizeResponse
+    operator_note: str = Field(default="", max_length=500)
+
+
+class DispatchProposalResponse(BaseModel):
+    proposal_id: str
+    idempotency_key: str
+    deduplicated: bool
+    escalation_tier: EscalationTier
+    escalation_reasons: list[str] = Field(default_factory=list)
+    date: str | None = None
+    mode_used: FeedMode
+    benefit_thb_day: float
+    sanitized_note: str
+    redaction_counts: dict[str, int] = Field(default_factory=dict)
+    created_at: str
+
+
+class DispatchAuditSummary(BaseModel):
+    total_proposals: int
+    deduplicated_replays: int
+    supervisor_escalations: int
+    total_projected_benefit_thb_day: float
+    proposals: list[DispatchProposalResponse] = Field(default_factory=list)

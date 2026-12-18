@@ -37,8 +37,8 @@ def _call_vertex_gemini(prompt: str) -> str:
     from google.genai import types
 
     project = os.getenv("GCP_PROJECT_ID", "ai-sdlc-demo-517710")
-    location = os.getenv("AI_REGION", "asia-southeast1")
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    location = os.getenv("AI_REGION", "global")
+    model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
 
     client = genai.Client(vertexai=True, project=project, location=location)
     last_err: Exception | None = None
@@ -50,7 +50,7 @@ def _call_vertex_gemini(prompt: str) -> str:
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,
                     temperature=0.1,
-                    max_output_tokens=1024,
+                    max_output_tokens=4096,
                     response_mime_type="application/json",
                 ),
             )
