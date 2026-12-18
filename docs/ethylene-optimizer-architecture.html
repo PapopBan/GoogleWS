@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethylene Network Optimizer (svc-demo05-runbook-ai) — Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #020617;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 28px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 20px; border-bottom: 1px solid #1e293b; padding-bottom: 14px;
+    }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .header h1 { font-size: 16px; color: #f8fafc; }
+    .header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .diagram-card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 16px; margin-bottom: 20px; overflow-x: auto;
+    }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 14px;
+    }
+    .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.rose { background: #fb7185; }
+    .card-dot.amber { background: #fbbf24; }
+    .card h3 { font-size: 12px; color: #f8fafc; }
+    .card ul { list-style: none; font-size: 10px; color: #cbd5e1; }
+    .card li { margin-bottom: 6px; }
+    .footer { font-size: 10px; color: #64748b; text-align: center; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="pulse-dot"></div>
+      <div>
+        <h1>Ethylene Network Optimizer — Hybrid AI Architecture (svc-demo05-runbook-ai)</h1>
+        <p>GCP Project: ai-sdlc-demo-517710 | Region: asia-southeast1 | Pattern 1B Zero-Trust | Deterministic MILP + Gemini 2.5 Flash Copilot</p>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <svg viewBox="0 0 1060 640" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5" />
+          </pattern>
+          <marker id="arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399" />
+          </marker>
+          <marker id="arrow-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#fb7185" />
+          </marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24" />
+          </marker>
+          <marker id="arrow-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#a78bfa" />
+          </marker>
+        </defs>
+
+        <rect width="1060" height="640" fill="#020617" />
+        <rect width="1060" height="640" fill="url(#grid)" />
+
+        <!-- Boundary Containers -->
+        <rect x="230" y="34" width="480" height="410" rx="10" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="6,4" />
+        <text x="244" y="54" fill="#34d399" font-size="10" font-weight="700">CLOUD RUN BOUNDARY (svc-demo05-runbook-ai | asia-southeast1 | min-instances=0)</text>
+
+        <rect x="740" y="34" width="290" height="410" rx="10" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="8,4" />
+        <text x="754" y="54" fill="#fbbf24" font-size="10" font-weight="700">VERTEX AI &amp; CI/CD GOVERNANCE</text>
+
+        <!-- Arrows -->
+        <line x1="185" y1="125" x2="256" y2="125" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-rose)" />
+        <line x1="440" y1="125" x2="496" y2="125" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-emerald)" />
+        <line x1="590" y1="160" x2="590" y2="216" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-emerald)" />
+        <line x1="496" y1="255" x2="444" y2="255" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arrow-violet)" />
+        <line x1="590" y1="295" x2="590" y2="346" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-rose)" />
+        <line x1="685" y1="380" x2="766" y2="380" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrow-amber)" />
+        <line x1="885" y1="295" x2="885" y2="346" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-rose)" />
+
+        <!-- Plant Engineer Client -->
+        <rect x="25" y="90" width="160" height="70" rx="6" fill="#0f172a" />
+        <rect x="25" y="90" width="160" height="70" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5" />
+        <text x="105" y="118" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Plant Engineer</text>
+        <text x="105" y="135" text-anchor="middle" fill="#22d3ee" font-size="8.5">Browser Dashboard</text>
+        <text x="105" y="148" text-anchor="middle" fill="#67e8f9" font-size="8">Google OIDC / IAP</text>
+
+        <!-- Pattern 1B Zero-Trust Edge -->
+        <rect x="260" y="90" width="180" height="70" rx="6" fill="#0f172a" />
+        <rect x="260" y="90" width="180" height="70" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" />
+        <text x="350" y="116" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Pattern 1B Edge</text>
+        <text x="350" y="133" text-anchor="middle" fill="#fda4af" font-size="8.5">IAM / IAP + JWT Verify</text>
+        <text x="350" y="147" text-anchor="middle" fill="#fda4af" font-size="8">Zero Public IAM (WAF-02)</text>
+
+        <!-- FastAPI + Modern Web UI -->
+        <rect x="500" y="90" width="185" height="70" rx="6" fill="#0f172a" />
+        <rect x="500" y="90" width="185" height="70" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5" />
+        <text x="592" y="114" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">FastAPI + Web UI</text>
+        <text x="592" y="130" text-anchor="middle" fill="#6ee7b7" font-size="8">/health /healthz /v1/optimize</text>
+        <text x="592" y="144" text-anchor="middle" fill="#6ee7b7" font-size="8">/v1/backtest /v1/data/*</text>
+
+        <!-- Deterministic MILP Solver -->
+        <rect x="500" y="220" width="185" height="75" rx="6" fill="#0f172a" />
+        <rect x="500" y="220" width="185" height="75" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5" />
+        <text x="592" y="244" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">MILP Dispatch Solver</text>
+        <text x="592" y="260" text-anchor="middle" fill="#6ee7b7" font-size="8">24-State Exact LP + Balance</text>
+        <text x="592" y="274" text-anchor="middle" fill="#6ee7b7" font-size="8">OLE2/2 Mode &amp; RUN/SD Rules</text>
+        <text x="592" y="287" text-anchor="middle" fill="#6ee7b7" font-size="8">Multi-Day Batch Backtest</text>
+
+        <!-- PI Data & Server-Side Excel -->
+        <rect x="260" y="220" width="180" height="75" rx="6" fill="#0f172a" />
+        <rect x="260" y="220" width="180" height="75" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5" />
+        <text x="350" y="244" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">PI Data &amp; Excel I/O</text>
+        <text x="350" y="260" text-anchor="middle" fill="#c4b5fd" font-size="8">692-Day Historical PI Store</text>
+        <text x="350" y="274" text-anchor="middle" fill="#c4b5fd" font-size="8">Server openpyxl (Zero CDN)</text>
+        <text x="350" y="287" text-anchor="middle" fill="#c4b5fd" font-size="8">What-If Scenario Store</text>
+
+        <!-- 4-Point SAIF Guardrails -->
+        <rect x="500" y="350" width="185" height="72" rx="6" fill="#0f172a" />
+        <rect x="500" y="350" width="185" height="72" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" />
+        <text x="592" y="372" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">4-Point SAIF Guard</text>
+        <text x="592" y="388" text-anchor="middle" fill="#fda4af" font-size="8">DLP PII/Secret Redact</text>
+        <text x="592" y="401" text-anchor="middle" fill="#fda4af" font-size="8">Direct + Indirect PIJ Filter</text>
+        <text x="592" y="414" text-anchor="middle" fill="#fda4af" font-size="8">Output Scrub + URL Allowlist</text>
+
+        <!-- CloudOps & OTel -->
+        <rect x="260" y="350" width="180" height="72" rx="6" fill="#0f172a" />
+        <rect x="260" y="350" width="180" height="72" rx="6" fill="rgba(251, 146, 60, 0.25)" stroke="#fb923c" stroke-width="1.5" />
+        <text x="350" y="376" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">CloudOps &amp; OTel</text>
+        <text x="350" y="392" text-anchor="middle" fill="#fdba74" font-size="8">Structured JSON Logs</text>
+        <text x="350" y="406" text-anchor="middle" fill="#fdba74" font-size="8">Cloud Trace &amp; SLO Alerts</text>
+
+        <!-- Cloud Build & Spanner Sync -->
+        <rect x="770" y="220" width="230" height="75" rx="6" fill="#0f172a" />
+        <rect x="770" y="220" width="230" height="75" rx="6" fill="rgba(251, 146, 60, 0.25)" stroke="#fb923c" stroke-width="1.5" />
+        <text x="885" y="246" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Cloud Build &amp; Spanner</text>
+        <text x="885" y="262" text-anchor="middle" fill="#fdba74" font-size="8">SLSA L3 + HITL SHA-256 Gate</text>
+        <text x="885" y="276" text-anchor="middle" fill="#fdba74" font-size="8">POST /v1/specs/sync (Speed 1)</text>
+
+        <!-- Gemini 2.5 Flash AI Copilot -->
+        <rect x="770" y="350" width="230" height="72" rx="6" fill="#0f172a" />
+        <rect x="770" y="350" width="230" height="72" rx="6" fill="rgba(120, 53, 15, 0.35)" stroke="#fbbf24" stroke-width="1.5" />
+        <text x="885" y="374" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Gemini 2.5 Flash Copilot</text>
+        <text x="885" y="390" text-anchor="middle" fill="#fde68a" font-size="8">Dispatch &amp; Savings Explainer</text>
+        <text x="885" y="404" text-anchor="middle" fill="#fde68a" font-size="8">Infeasibility Root-Cause Guide</text>
+
+        <!-- Legend (strictly below lowest boundary Y=444) -->
+        <rect x="25" y="476" width="1005" height="124" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+        <text x="45" y="500" fill="#94a3b8" font-size="10" font-weight="700">ARCHITECTURE LEGEND (GOOGLE CLOUD WAF 6 PILLARS + SAIF 2.0)</text>
+        <rect x="45" y="518" width="12" height="12" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" />
+        <text x="65" y="528" fill="#cbd5e1" font-size="9">Operator Client</text>
+        <rect x="210" y="518" width="12" height="12" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" />
+        <text x="230" y="528" fill="#cbd5e1" font-size="9">Cloud Run API &amp; MILP Solver</text>
+        <rect x="440" y="518" width="12" height="12" rx="2" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" />
+        <text x="460" y="528" fill="#cbd5e1" font-size="9">Zero-Trust &amp; 4-Point SAIF Guardrails</text>
+        <rect x="740" y="518" width="12" height="12" rx="2" fill="rgba(120, 53, 15, 0.35)" stroke="#fbbf24" />
+        <text x="760" y="528" fill="#cbd5e1" font-size="9">Vertex AI Gemini Copilot</text>
+
+        <rect x="45" y="552" width="12" height="12" rx="2" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" />
+        <text x="65" y="562" fill="#cbd5e1" font-size="9">PI Historical Data &amp; Excel I/O</text>
+        <rect x="260" y="552" width="12" height="12" rx="2" fill="rgba(251, 146, 60, 0.25)" stroke="#fb923c" />
+        <text x="280" y="562" fill="#cbd5e1" font-size="9">CI/CD, CloudOps &amp; Spanner Sync</text>
+        <line x1="500" y1="558" x2="532" y2="558" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,3" />
+        <text x="542" y="562" fill="#cbd5e1" font-size="9">Security / SAIF Interception Flow</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-header"><div class="card-dot cyan"></div><h3>Deterministic MILP Core</h3></div>
+        <ul>
+          <li>• Exact 24-state LP solver for OLE1, OLE2, OLE3, OLE4</li>
+          <li>• Auto OLE2/2 feed mode (Ethane/Propane/Mixed) &amp; RUN/SD</li>
+          <li>• Multi-day batch backtest &amp; server-side Excel (zero CDN)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-dot rose"></div><h3>Zero-Trust &amp; SAIF 2.0</h3></div>
+        <ul>
+          <li>• Pattern 1B Cloud Run (--no-allow-unauthenticated)</li>
+          <li>• 4-point Model Armor + Cloud DLP PII/secret redaction</li>
+          <li>• Transparent 503 degraded mode (zero synthetic mockups)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-dot amber"></div><h3>AI Operations Copilot</h3></div>
+        <ul>
+          <li>• Gemini 2.5 Flash grounded strictly in solver JSON output</li>
+          <li>• Explains THB/day savings &amp; infeasibility bottlenecks</li>
+          <li>• Unit + Hypothesis PBT + DLP-safe AI Evals in Cloud Build</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">Generated via AI-SDLC Phase 1 Inception | PapopBan/GoogleWS | Ethylene Network Optimizer | 2026-12-18</div>
+  </div>
+</body>
+</html>
